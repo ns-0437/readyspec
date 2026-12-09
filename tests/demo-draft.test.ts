@@ -42,4 +42,11 @@ describe("browser demo review and drafts", () => {
     const md = exportDraft(draft, data, "markdown");
     expect(md).not.toContain("<script>"); expect(md).toContain("\\<script\\>");
   });
+  it("keeps a multi-line edited criterion on its own bullet instead of breaking the list", () => {
+    const draft = approve(editCriterion(newDraft(), "AC-01", "First line\nSecond line\n\nThird line"), "NK", true);
+    const md = exportDraft(draft, data, "markdown");
+    const bulletLine = md.split("\n").find((l) => l.includes("AC-01"))!;
+    expect(bulletLine.replace(/\s+/g, " ")).toContain("First line Second line Third line"); // collapsed onto the bullet
+    expect(md.split("\n").some((l) => l.trim() === "Second line")).toBe(false); // never its own unindented line
+  });
 });

@@ -40,7 +40,10 @@ export function restoreDraft(raw: string, commit: string): Draft | null {
     return { choices: d.choices, edits: edits as Record<string, string>, approvedBy: null };
   } catch { return null; }
 }
-const md = (text: string) => text.replace(/([\\`*_{}[\]<>#])/g, "\\$1");
+// Every field this escapes is rendered on its own single Markdown line (a bullet, a heading
+// value). A reviewer can type newlines into the criterion textarea; left in, they would break out
+// of that line and corrupt the list/heading structure below them, so collapse them first.
+const md = (text: string) => text.replace(/\r\n|\r|\n/g, " ").replace(/([\\`*_{}[\]<>#])/g, "\\$1");
 export function exportDraft(draft: Draft, data: DemoData, format: "markdown" | "json" | "issue"): string {
   if (!draft.approvedBy) throw new Error("Review and approve the current draft before export.");
   const criteria = criteriaFor(draft);

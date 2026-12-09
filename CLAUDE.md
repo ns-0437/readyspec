@@ -7,11 +7,24 @@ brief out. Personal portfolio project. Deeper docs: [docs/product.md](docs/produ
 
 ## Status (update every milestone)
 
+**Demo export fix (2026-12-09):** the static demo's Markdown/issue-checklist export truncated a
+criterion at its first line if it had been edited to contain a line break, leaking the rest as
+unindented text below the bullet; `exportDraft`'s escaper now collapses newlines before escaping.
+Checked live in the browser (fixture build, `demo:serve`) and in `tests/demo-draft.test.ts`.
+
+**Dependency and deployment sweep (2026-11-28):** all 8 open Dependabot PRs merged (npm and GitHub
+Actions bumps), each via a plain merge of `origin/main` into the PR branch rather than a rebase (this
+environment blocks force-pushes outright) with lockfile/workflow conflicts resolved by hand. `main`
+passes `npm run check` and both the `CI` and `Deploy demo to GitHub Pages` workflows are green. The
+live deployment was driven end to end in a browser (all three demo stages, a decision selection, the
+pinned-source GitHub link resolving to the deployed commit) rather than just trusting the workflow's
+own "success" status.
+
 **Local fixes (2026-11-27):** budget configuration errors now reach the client as a 503 with the
 message (not "Internal error"); the UI usage line counts failed requests and shows their held tokens
 as estimates (`src/shared/usage.ts`, checked in the browser with the fixture provider); the human
 scoring sheet has a `silent_policy_decisions` column matching the rubric; `readCommit` works when a
-parent directory is aliased (short name, junction, symlink). `npm run check` passes (299 tests), all
+parent directory is aliased (short name, junction, symlink). `npm run check` passes (300 tests), all
 20 fixture tests pass, retrieval regression is unchanged and the build succeeds. No live model calls.
 
 **Pages deployment (2026-10-08):** `.github/workflows/pages.yml` tests the demo, builds and verifies
